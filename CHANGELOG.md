@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/HansKristoffer/website-to-markdown/compare/v2.1.0...v2.2.0) (2026-12-09)
+
+
+### Features
+
+* fail closed on DNS lookup errors and add response byte cap to guardedFetch ([#17](https://github.com/HansKristoffer/website-to-markdown/issues/17)) ([247fdb7](https://github.com/HansKristoffer/website-to-markdown/commit/247fdb740f8e2c8e6d67dba701e390d103f5fc2a))
+
 ## [2.1.0](https://github.com/HansKristoffer/website-to-markdown/compare/v2.0.0...v2.1.0) (2026-11-20)
 
 
