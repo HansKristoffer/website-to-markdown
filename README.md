@@ -133,10 +133,11 @@ per-host limits.
 
 Besides the converters, the factory returns:
 
-- `guardedFetch(url, init?, { maxRedirects? })`: `fetch` behind the
-  converter's guard, which follows redirects itself and checks every hop.
-  Throws `HostNotAllowedError` when one is refused. Use it for any other
-  request to a customer-supplied URL (images, logos, an MCP server).
+- `guardedFetch(url, init?, { maxRedirects?, maxResponseBytes? })`: `fetch`
+  behind the converter's guard, which follows redirects itself and checks every
+  hop. Throws `HostNotAllowedError` when one is refused, and
+  `ResponseBodyTooLargeError` when `maxResponseBytes` is exceeded. Use it for
+  any other request to a customer-supplied URL (images, logos, an MCP server).
 - `isHostAllowed(hostname)`: the SSRF guard the converter runs, bound to its
   `logger`.
 - `withCrawlSnapshot(input, run)`: [crawl snapshots](#crawl-snapshots) under
@@ -144,17 +145,22 @@ Besides the converters, the factory returns:
 
 ### SSRF guard
 
-`isHostAllowed(hostname, { logger?, allowLocalhost? })` resolves the name and
-refuses it when any address is private, loopback, link-local, CGNAT,
-multicast or reserved. An IP literal (`10.0.0.1`, `[fd00::1]`,
-`[::ffff:169.254.169.254]`) is judged as written. A failed DNS lookup is let
-through so the request reports the real error. Results are cached for 60 s;
-DNS rebinding between the check and the connection is not covered.
+`isHostAllowed(hostname, { logger?, allowLocalhost?, failClosedOnLookupError?, lookup? })`
+resolves the name and refuses it when any address is private, loopback,
+link-local, CGNAT, multicast or reserved. An IP literal (`10.0.0.1`,
+`[fd00::1]`, `[::ffff:169.254.169.254]`) is judged as written. A failed DNS
+lookup is refused by default (`failClosedOnLookupError: true`); pass
+`failClosedOnLookupError: false` to let `fetch` surface the underlying network
+error. Results are cached for 60 s (skipped on lookup failure and custom
+`lookup`); DNS rebinding between the check and the connection is not covered.
 
-`guardedFetch(url, init?, { isHostAllowed?, fetch?, maxRedirects? })` is the
-standalone form. On a redirect it does what `fetch` does: `Authorization` and
-`Cookie` are dropped when the origin changes, and a 303 (or a POST answered
-with 301/302) becomes a GET.
+`guardedFetch(url, init?, { isHostAllowed?, fetch?, maxRedirects?, maxResponseBytes? })`
+is the standalone form (`followRedirects` returns `{ response, url }`). On a
+redirect it does what `fetch` does: `Authorization` and `Cookie` are dropped
+when the origin changes, and a 303 (or a POST answered with 301/302) becomes a
+GET. When `maxResponseBytes` is set, oversized `Content-Length` responses are
+rejected immediately and streamed bodies are aborted with
+`ResponseBodyTooLargeError`.
 
 A limiter is a function `run => Promise` with `tripCooldown(ms)` and
 `dispose()`:
