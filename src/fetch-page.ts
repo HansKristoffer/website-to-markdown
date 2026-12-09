@@ -1334,7 +1334,10 @@ export function createWebsiteToMarkdown(
 		guardedFetch(
 			input: string | URL,
 			init?: RequestInit,
-			fetchOptions?: Pick<GuardedFetchOptions, 'maxRedirects'>
+			fetchOptions?: Pick<
+				GuardedFetchOptions,
+				'maxRedirects' | 'maxResponseBytes'
+			>
 		) {
 			return guardedFetch(input, init, { ...guard, ...fetchOptions })
 		},

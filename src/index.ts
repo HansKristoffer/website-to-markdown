@@ -55,13 +55,16 @@ export {
 export { createMemoryConcurrencyLimit } from './memory-limit.js'
 export {
 	type Fetch,
+	followRedirects,
 	type GuardedFetchOptions,
 	guardedFetch,
 	type HostGuardOptions,
+	type HostLookup,
 	HostNotAllowedError,
 	isBlockedAddress,
 	isHostAllowed,
-	isLocalhostHostname
+	isLocalhostHostname,
+	ResponseBodyTooLargeError
 } from './net-guard.js'
 export {
 	currentOperationSignal,
